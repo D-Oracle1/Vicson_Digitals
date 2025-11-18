@@ -1,0 +1,150 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  username     String   @unique
+  email        String   @unique
+  passwordHash String
+  role         UserRole @default(EDITOR)
+  lastLogin    DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  blogPosts    BlogPost[]
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+model Settings {
+  id                    String  @id @default(cuid())
+  siteTitle             String  @default("Vicson Digitals Ltd")
+  tagline               String  @default("Driven by Innovation. Defined by Excellence.")
+  primaryColor          String  @default("#9E002D")
+  secondaryColor        String  @default("#4F4F4F")
+  contactEmail          String  @default("vicsondigitalsltd@gmail.com")
+  contactPhone          String  @default("09164608556")
+  address               String  @default("48, Obi Wali Road, Rumuigbo, Port Harcourt")
+  rcNumber              String  @default("8747756")
+  logo                  String?
+  heroImage             String?
+  heroTitle             String  @default("Drive your digital transformation with confidence")
+  heroSubtitle          String  @default("Custom software, reliable network systems, and expert IT consultancy for measurable results.")
+  defaultMetaDescription String @default("Vicson Digitals Ltd provides professional ICT services — software development, IT consultancy, systems integration, database & network solutions.")
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+}
+
+model Service {
+  id               String   @id @default(cuid())
+  slug             String   @unique
+  title            String
+  shortDescription String
+  fullDescription  String   @db.Text
+  features         String[] @default([])
+  process          String   @db.Text
+  images           String[] @default([])
+  seoTitle         String?
+  seoDescription   String?
+  published        Boolean  @default(true)
+  order            Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Project {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  client         String
+  industry       String
+  timeline       String
+  challenge      String   @db.Text
+  solution       String   @db.Text
+  results        String   @db.Text
+  images         String[] @default([])
+  technologies   String[] @default([])
+  seoTitle       String?
+  seoDescription String?
+  published      Boolean  @default(true)
+  featured       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model BlogPost {
+  id             String   @id @default(cuid())
+  slug           String   @unique
+  title          String
+  excerpt        String
+  content        String   @db.Text
+  heroImage      String?
+  tags           String[] @default([])
+  seoTitle       String?
+  seoDescription String?
+  published      Boolean  @default(false)
+  publishDate    DateTime @default(now())
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  authorId       String
+  author         User     @relation(fields: [authorId], references: [id])
+}
+
+model Testimonial {
+  id           String   @id @default(cuid())
+  clientName   String
+  role         String
+  organization String
+  quote        String   @db.Text
+  image        String?
+  projectLink  String?
+  published    Boolean  @default(true)
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model TeamMember {
+  id        String   @id @default(cuid())
+  name      String
+  role      String
+  bio       String   @db.Text
+  photo     String?
+  linkedin  String?
+  order     Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Message {
+  id               String        @id @default(cuid())
+  name             String
+  email            String
+  phone            String?
+  organization     String?
+  serviceInterest  String?
+  message          String        @db.Text
+  status           MessageStatus @default(NEW)
+  receivedAt       DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+}
+
+enum MessageStatus {
+  NEW
+  IN_PROGRESS
+  CLOSED
+}
